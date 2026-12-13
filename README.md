@@ -58,6 +58,27 @@ A cohesive, high-contrast **Crimson** identity (matte carbon `#0D0C0E` surfaces 
 
 ---
 
+## Verified Hardware & Testing Disclosure
+
+> **Transparency Notice:** Live gameplay benchmarking, ETW kernel tracing, and D3D12 Debug Layer hardware verification for VORTEX v1.0.0 were performed **exclusively on the single reference machine listed below**.
+>
+> Support for **NVIDIA RTX**, **AMD RDNA 3/4**, **Intel Arc**, and **8 GB VRAM** configurations is built on upstream multi-vendor codepaths (`LarpCity`, `Darner`, `VODKA`, `JAXE`), standard D3D12 runtime capability detection (`GPUUploadHeapSupported`, host wave size, `resolve_host_float_bits`), strict vendor flag isolation in `vortex-launch.ps1`, and offline unit/dry-run matrix tests—**not yet live-benchmarked on physical NVIDIA, Intel Arc, or RDNA 3/4 silicon**. Feedback and real-hardware reports on other GPUs are welcome via GitHub Issues.
+
+### Reference Test Machine (Live-Verified)
+- **CPU:** AMD Ryzen 5 7500F (6 Cores / 12 Threads, Zen 4)
+- **RAM:** 16 GB Single-Channel DDR5-5200 (1×16 GB DIMM)
+- **GPU:** AMD Radeon RX 6800 XT 16 GB (RDNA 2, Resizable BAR / SAM enabled)
+- **OS & Display:** Windows 11 26H2 (Build 26300), native Direct3D 12, `1920x1080 @ 180 Hz`
+
+### Real Measured Telemetry (Reference Machine, `2560x1440` FSR 4.1.2 Quality `0.667`, Series X)
+| Scenario | Measured Result | Notes |
+|---|---|---|
+| **Native (FG Off) — 36-min city stress test (`421` windows)** | **`34.49 AVG / 33.30 MED FPS`**, `P99 = 36.7 ms`, `dFrm MED = 1.10 ms` | `0` crashes, `0` dropped pipelines, ~500 MB lower driver VRAM overhead |
+| **Intel XeSS 3.0.2 SwapChain 2x FG — 57-min session (`531` windows)** | **`~63.5 AVG / 62.0 MED` presented FPS**, `P99 MED = 36.4 ms` | `0 / 531` freezes `>= 150 ms`, `4.54–5.30 GB` steady RAM |
+| **D3D12MA `GPU_UPLOAD` TLSF Pool (Hardware + D3D12 Debug Layer)** | **`15.3 µs` pooled vs `719.6 µs` committed (`47.2×` faster)** | `0` D3D12 Debug Layer errors/warnings across `1,800` 6-thread allocs; eliminates `8,716` ETW `CreateCommittedResource` stalls / 19.6 s |
+
+---
+
 ## Quick Start
 
 1. Extract the **VORTEX** release folder anywhere on an SSD (keep the folder self-contained; `cache\`, `data\`, and `logs\` stay isolated inside it).
